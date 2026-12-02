@@ -18,6 +18,16 @@ the release the CHANGELOG carries (MS-03).
 
 ---
 
+## Shipped state: v0.33.8 (candidate, 2026-12-02)
+
+Source checks on branch `fix/routers-no-npx` (Fabric CEO order 698, problem register 77e4cd503bdd). 0.33.7 is held by
+open PR #56, so this candidate takes 0.33.8.
+
+| REQ | What is checked | Evidence | Confirmed |
+|---|---|---|---|
+| ROUTERS-1 | the routing step runs the installed launcher copy with node and never calls npx; no copy, load above the line or the opt-out print the command | `node test/offer_routers_test.js`: 5 ok, each with a recording `npx` on PATH; red on the previous main: `npx was called: --no-install sshlg-skills routers --member make-skill` | observed, source candidate |
+| Gate | whole suite | `npm test` under the Studio build slot, exit 0 | observed, source candidate |
+
 ## Shipped state: v0.33.6 (candidate, 2026-11-11)
 
 Source checks on branch `fix/audit-1111`. Publication rows are added by the release receipt
