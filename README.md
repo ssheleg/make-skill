@@ -16,7 +16,7 @@ Ask: `Make a distributable skill from our incident runbooks.`
 
 **[Detailed docs →](https://skills.sshlg.me/skills/make-skill/)**
 
-**[Docs, and every skill →](https://skills.sshlg.me/)** · [this skill's page](https://skills.sshlg.me/skills/make-skill/) · [follow @sshlg93 on X](https://x.com/intent/follow?screen_name=sshlg93)
+**[Docs, and every skill →](https://skills.sshlg.me/)** · [this skill's page](https://skills.sshlg.me/skills/make-skill/) · [follow @sshlg93 on X](https://x.com/sshlg93)
 
 Loads in **DeepSeek Harness** (`dsh`) with **no plugin to write**: it reads the
 Agent Skills standard directly, scanning `~/.agents/skills` — where `npx skills

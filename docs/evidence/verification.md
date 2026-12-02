@@ -18,6 +18,16 @@ the release the CHANGELOG carries (MS-03).
 
 ---
 
+## Shipped state: v0.33.9 (candidate, 2026-12-02)
+
+Source checks on branch `fix/x-profile-link`. Publication rows are added by the release receipt
+in HANDOFF once the tag, run and registry are read back.
+
+| REQ | What is checked | Evidence | Confirmed |
+|---|---|---|---|
+| XL-1 | README's link to @sshlg93 points at `https://x.com/sshlg93`, not `x.com/intent/follow`; the visible text is unchanged (owner order of 2026-12-02, relayed by the Fabric CEO) | `git grep -n 'https://x\.com/intent'` prints nothing | observed, source candidate |
+| Gate | whole suite | `npm test`, exit 0 | observed, source candidate |
+
 ## Shipped state: v0.33.8 (candidate, 2026-12-02)
 
 Source checks on branch `fix/routers-no-npx` (Fabric CEO order 698, problem register 77e4cd503bdd). 0.33.7 is held by
