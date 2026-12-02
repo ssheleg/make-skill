@@ -25,7 +25,7 @@ in HANDOFF once the tag, run and registry are read back.
 
 | REQ | What is checked | Evidence | Confirmed |
 |---|---|---|---|
-| XL-1 | README's link to @sshlg93 points at `https://x.com/sshlg93`, not `x.com/intent/follow`; the visible text is unchanged (owner order of 2026-12-02, relayed by the Fabric CEO) | `git grep -n intent/follow` prints nothing | observed, source candidate |
+| XL-1 | README's link to @sshlg93 points at `https://x.com/sshlg93`, not `x.com/intent/follow`; the visible text is unchanged (owner order of 2026-12-02, relayed by the Fabric CEO) | `git grep -n 'https://x\.com/intent'` prints nothing | observed, source candidate |
 | Gate | whole suite | `npm test`, exit 0 | observed, source candidate |
 
 ## Shipped state: v0.33.6 (candidate, 2026-11-11)
