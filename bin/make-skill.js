@@ -125,20 +125,71 @@ function installOne(label, src, dest, isDir, force) {
  * an install in an error because an OPTIONAL follow-up is missing reads as a
  * failed install.
  */
+/**
+ * The family launcher's own installed copy, run with node: no npm, no registry, no network.
+ *
+ * This used to spawn `npx --no-install sshlg-skills routers`. Every run of the installer in a
+ * fresh HOME (how installer tests drive it) started a cold npm that asked the registry for
+ * the launcher and gave up; on 2026-12-02 about 15:18 UTC parallel suites turned the same
+ * call in task-pipeline into a storm on the Mac Studio (load 231 on 16 cores; Fabric CEO
+ * order 698, fixed there in task-pipeline 1.121.1). The launcher keeps a stable copy of
+ * itself under `~/.sshlg-skills/launcher/<version>-<digest>` with a `.complete` marker
+ * (sshlg-skills `lib/selfcopy.js`); the newest complete copy is the one to run.
+ * `SSHLG_SKILLS_LAUNCHER` names a launcher script explicitly.
+ */
+function localLauncher(home, env) {
+  const fs = require('fs');
+  const path = require('path');
+  const named = (env || process.env).SSHLG_SKILLS_LAUNCHER;
+  if (named) return fs.existsSync(named) ? named : null;
+  const base = path.join(home, '.sshlg-skills', 'launcher');
+  let names = [];
+  try { names = fs.readdirSync(base); } catch (e) { return null; }
+  let best = null;
+  for (const n of names) {
+    const done = path.join(base, n, '.complete');
+    const bin = path.join(base, n, 'bin', 'sshlg-skills.js');
+    if (!fs.existsSync(done) || !fs.existsSync(bin)) continue;
+    const t = fs.statSync(done).mtimeMs;
+    if (!best || t > best.t) best = { bin, t };
+  }
+  return best ? best.bin : null;
+}
+
+/**
+ * Load per core above which the follow-up is printed, never run (W: 1.5, as task-pipeline
+ * 1.121.1). `SSHLG_SKILLS_ROUTERS_MAX_LOAD` overrides it; `SSHLG_SKILLS_NO_ROUTERS` skips it.
+ */
+const ROUTERS_MAX_LOAD = 1.5;
+
+function routersSkipReason(env) {
+  const os = require('os');
+  const e = env || process.env;
+  if (e.SSHLG_SKILLS_NO_ROUTERS) return 'SSHLG_SKILLS_NO_ROUTERS is set';
+  const max = e.SSHLG_SKILLS_ROUTERS_MAX_LOAD !== undefined
+    ? Number(e.SSHLG_SKILLS_ROUTERS_MAX_LOAD) : ROUTERS_MAX_LOAD;
+  const load = os.loadavg()[0] / Math.max(1, os.cpus().length);
+  if (Number.isFinite(max) && load > max) return `machine load ${load.toFixed(2)} per core is above ${max}`;
+  return null;
+}
+
 function offerRouters() {
-  const { spawnSync } = require('child_process');
-  const r = spawnSync(
-    'npx',
-    ['--no-install', 'sshlg-skills', 'routers', '--member', 'make-skill'],
-    { stdio: 'inherit', shell: process.platform === 'win32' }
-  );
-  if (r.status !== 0) {
+  const os = require('os');
+  const printCommand = (why) => {
     console.log(
-      '\nTo have this skill apply by default in every project, add the\n' +
-      "family's routing block to your agent's global instructions:\n\n" +
+      `\nRouting block not written here (${why}). To have this skill apply by default in every\n` +
+      "project, add the family's routing block to your agent's global instructions:\n\n" +
       '  npx --yes sshlg-skills routers --member make-skill\n'
     );
-  }
+  };
+  const skip = routersSkipReason(process.env);
+  if (skip) return printCommand(skip);
+  const bin = localLauncher(os.homedir(), process.env);
+  if (!bin) return printCommand('no installed sshlg-skills launcher');
+  const { spawnSync } = require('child_process');
+  const r = spawnSync(process.execPath, [bin, 'routers', '--member', 'make-skill'],
+    { stdio: 'inherit', timeout: 60000 });
+  if (r.status !== 0) printCommand('the launcher did not finish');
 }
 
 function main(argv) {
@@ -234,4 +285,6 @@ function main(argv) {
   return 0;
 }
 
-process.exit(main(process.argv));
+module.exports = { offerRouters, localLauncher: typeof localLauncher === 'function' ? localLauncher : undefined, routersSkipReason: typeof routersSkipReason === 'function' ? routersSkipReason : undefined };
+
+if (require.main === module) process.exit(main(process.argv));
