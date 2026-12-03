@@ -32,6 +32,8 @@ jobs:
 
       - name: Structural validator
         run: python3 test/validate.py
+      - name: English system docs (order 72185b98)
+        run: python3 tools/lang/cyrillic_scan.py check .
       - name: The plant guard itself (content AND mode, and the incident that named it)
         run: python3 test/plant_guard_test.py
 
@@ -83,7 +85,7 @@ jobs:
           python3 - <<'PY'
           import pathlib, re
           p = pathlib.Path("/tmp/noru-copy/plugins/make-skill/skills/make-skill/SKILL.md")
-          p.write_text(re.sub(r"[а-яё]", "x", p.read_text(encoding="utf-8"), flags=re.I), encoding="utf-8")
+          p.write_text(re.sub("[\u0430-\u044f\u0451]", "x", p.read_text(encoding="utf-8"), flags=re.I), encoding="utf-8")
           PY
           # A plant that edits nothing leaves the validator honestly passing, and the step
           # then blames a guard it never disarmed. Instruction #6's corollary: verify the
@@ -479,7 +481,7 @@ jobs:
           rm -rf /tmp/aud/wide && mkdir -p /tmp/aud/wide
           python3 - <<'PY'
           import pathlib
-          d = "Use when doing a thing - \"сделай\". " + "padding phrase. " * 60
+          d = "Use when doing a thing - \"\u0441\u0434\u0435\u043b\u0430\u0439\". " + "padding phrase. " * 60
           pathlib.Path("/tmp/aud/wide/SKILL.md").write_text(
               f"---\nname: wide\ndescription: {d[:1000]}\n---\n\n# Wide\n", encoding="utf-8")
           PY

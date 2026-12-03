@@ -15,7 +15,7 @@ the listing is not the catalogue. Search the catalogue.
 2. Decide whether a skill could help. None for a question, an explanation or a
    one-line edit: say so and proceed.
 3. Turn the meaning into 3–8 concepts in English AND Russian, plus synonyms and
-   the artifact involved (`pdf, документ, extract text, извлечь текст`).
+   the artifact involved (`pdf, «документ», extract text, «извлечь текст»`).
 4. Search: `npx --yes sshlg-skills toolkit --find "<concept>, <concept>, …"` —
    it prints id, score, matched concepts, visibility and the SKILL.md path.
    Hidden matches count exactly as listed ones.
