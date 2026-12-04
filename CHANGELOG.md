@@ -1,3 +1,14 @@
+## v0.33.10 (2026-12-04): system documentation in English (order 72185b98)
+
+- **The living system documents are English.** Order 72185b98 (owner, 2026-11-27): architecture and system
+  documentation is written in English; owner quotes stay inside «» or a `>` blockquote, and a Russian trigger
+  phrase a user types stays as quoted data. The translation landed on `main` in the English-docs PR of
+  2026-12-03; this release carries it. fabric-workspace's scan counted 31 living Russian system lines here on
+  2026-12-03; `python3 tools/lang/cyrillic_scan.py check .` now exits 0.
+- **New Russian lines fail the gate.** The scanner copy (`tools/lang/cyrillic_scan.py`, its source hash in
+  `tools/lang/SOURCE`), `.cyrillic-allow` with a reason per glob, the `.githooks/pre-commit` hook and a step in
+  the nightly `validate` workflow.
+
 ## v0.33.9: the X link opens the profile, not the follow dialog
 
 - **README's link to @sshlg93 is the profile itself.** It pointed at `x.com/intent/follow`, which
